@@ -87,6 +87,9 @@
     "jwks-rsa",
     "uuid"
   ],
+  "overrides": {
+    "fast-xml-parser": "^5.12.1"
+  },
   "keywords": [
     "aws-cdk",
     "constructs",
