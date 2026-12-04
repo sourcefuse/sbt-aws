@@ -179,6 +179,13 @@ pointSolutionsLibraryProject.eslint?.addRules({
   'header/header': ESLINT_RULE,
 });
 
+// @aws-sdk/core 3.621 pins fast-xml-parser 4.4.1 (CVE-2026-25896, CVE-2026-26278, CVE-2026-33036,
+// CVE-2026-141469). SDK releases with a fixed parser require Node >= 20, so override it here.
+// 5.x keeps the XMLParser options and addEntity API that parseXmlBody uses, and its CJS build is self-contained.
+pointSolutionsLibraryProject.package.addField('overrides', {
+  'fast-xml-parser': '^5.12.1',
+});
+
 pointSolutionsLibraryProject.synth();
 runTestsWorkflow(project);
 project.synth();
