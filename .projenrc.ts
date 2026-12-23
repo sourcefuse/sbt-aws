@@ -18,9 +18,14 @@ const PS_PUBLICATION_NAMESPACE: string = 'aws';
 const PROJECT_NAME: string = 'sbt-aws';
 const PROJEN_VERSION: string = '0.86.9';
 const CDK_VERSION: string = '2.140.0';
-const JSII_VERSION: string = '~5.5.0';
+// Versions this repo builds and tests with. The published peer ranges keep the CDK_VERSION and
+// CONSTRUCTS_VERSION floors, so consumers are not forced to upgrade.
+const CDK_DEV_VERSION: string = '2.273.0'; // fixes CVE-2026-11417 and CVE-2026-13760
+const CDK_CLI_VERSION: string = '2.1145.0';
+const CONSTRUCTS_DEV_VERSION: string = '10.5.0';
+const JSII_VERSION: string = '~5.9.52';
 const CONSTRUCTS_VERSION: string = '10.0.5';
-const POINT_SOLUTIONS_CDK_VERSION: string = '2.140.0';
+const POINT_SOLUTIONS_CDK_VERSION: string = '^2.140.0';
 const POINT_SOLUTIONS_LIB_PROJECT_NAME: string = 'sbt-point-solutions-lib';
 const AWS_SDK_VERSION: string = '^3.621.0';
 
@@ -42,7 +47,8 @@ const project = new awscdk.AwsCdkConstructLibrary({
   description:
     'SaaS Builder Toolkit for AWS is a developer toolkit to implement SaaS best practices and increase developer velocity.',
   devDeps: [
-    `aws-cdk@${CDK_VERSION}`,
+    `aws-cdk@${CDK_CLI_VERSION}`,
+    `aws-cdk-lib@${CDK_DEV_VERSION}`,
     'eslint-plugin-header',
     `@aws-cdk/aws-kinesisfirehose-alpha@${CDK_VERSION}-alpha.0`,
     `braces@>=3.0.3`, // fixes CVE-2024-4068
@@ -57,6 +63,7 @@ const project = new awscdk.AwsCdkConstructLibrary({
   name: `@${PUBLICATION_NAMESPACE}/${PROJECT_NAME}`,
   npmignoreEnabled: true,
   packageManager: javascript.NodePackageManager.NPM,
+  peerDependencyOptions: { pinnedDevDependency: false },
   peerDeps: [`@aws-cdk/aws-kinesisfirehose-alpha@${CDK_VERSION}-alpha.0`],
   prettier: true,
   projenrcTs: true,
@@ -75,6 +82,9 @@ const project = new awscdk.AwsCdkConstructLibrary({
   },
   releaseTagPrefix: '@cdklabs/sbt-aws-',
 });
+
+// constructsVersion drops any constructs entry in devDeps, so add it afterwards
+project.addDevDeps(`constructs@${CONSTRUCTS_DEV_VERSION}`);
 
 // Add License header automatically
 project.eslint?.addPlugins('header');
@@ -105,7 +115,7 @@ const jsiiLibraryProjectOptions: cdk.JsiiProjectOptions = {
   ],
   description:
     'SaaS Builder Toolkit point solutions for AWS is a developer toolkit to implement SaaS best practices and increase developer velocity.',
-  devDeps: ['@types/uuid', '@types/node', 'typescript'],
+  devDeps: ['@types/uuid', '@types/node', 'typescript', `constructs@${CONSTRUCTS_DEV_VERSION}`],
   github: true,
   jsiiVersion: JSII_VERSION,
   keywords: ['constructs', 'aws-cdk', 'saas'],
@@ -116,7 +126,8 @@ const jsiiLibraryProjectOptions: cdk.JsiiProjectOptions = {
   name: `@${PS_PUBLICATION_NAMESPACE}/${POINT_SOLUTIONS_LIB_PROJECT_NAME}`,
   npmignoreEnabled: true,
   packageManager: javascript.NodePackageManager.NPM,
-  peerDeps: [`constructs@${CONSTRUCTS_VERSION}`, `aws-cdk-lib@${POINT_SOLUTIONS_CDK_VERSION}`],
+  peerDependencyOptions: { pinnedDevDependency: false },
+  peerDeps: [`constructs@^${CONSTRUCTS_VERSION}`, `aws-cdk-lib@${POINT_SOLUTIONS_CDK_VERSION}`],
   prettier: true,
   projenrcTs: true,
   projenVersion: PROJEN_VERSION,
