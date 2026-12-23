@@ -50,6 +50,9 @@
       "webpack-dev-server@4.15.1 - 5.2.7": "5.2.7"
     },
     "webpack": "5.105.4",
-    "websocket-driver": "0.8.3"
+    "websocket-driver": "0.8.3",
+    "cheerio": {
+      "parse5@>=7 <9": "^8.1.1"
+    }
   }
 }
