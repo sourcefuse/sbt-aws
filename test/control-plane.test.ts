@@ -3,7 +3,7 @@
 
 import * as cdk from 'aws-cdk-lib';
 import { Annotations, Capture, Match, Template } from 'aws-cdk-lib/assertions';
-import { AwsSolutionsChecks } from 'cdk-nag';
+import { AwsSolutionsChecks, NagSuppressions } from 'cdk-nag';
 import { Construct } from 'constructs';
 import { CognitoAuth, ControlPlane } from '../src/control-plane';
 import { EventManager } from '../src/utils';
@@ -26,6 +26,13 @@ describe('No unsuppressed cdk-nag Warnings or Errors', () => {
   }
 
   const stack = new ControlPlaneStack(app, 'ControlPlaneStack');
+  NagSuppressions.addStackSuppressions(stack, [
+    {
+      id: 'AwsSolutions-L1',
+      reason:
+        'Python 3.12 is the newest runtime in aws-cdk-lib 2.140.0, the lowest version this library supports.',
+    },
+  ]);
 
   cdk.Aspects.of(app).add(new AwsSolutionsChecks({ verbose: true }));
 

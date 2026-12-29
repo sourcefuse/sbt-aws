@@ -4,7 +4,7 @@
 import * as cdk from 'aws-cdk-lib';
 import { CfnRule, EventBus, Rule } from 'aws-cdk-lib/aws-events';
 import { LogGroup, RetentionDays } from 'aws-cdk-lib/aws-logs';
-import { AwsSolutionsChecks } from 'cdk-nag';
+import { AwsSolutionsChecks, NagSuppressions } from 'cdk-nag';
 import * as sbt from '.';
 import { DestroyPolicySetter } from '../cdk-aspect/destroy-policy-setter';
 
@@ -68,6 +68,14 @@ const integStack = new IntegStack(app, process.env.CDK_PARAM_STACK_ID ?? 'Contro
   systemAdminEmail: process.env.CDK_PARAM_SYSTEM_ADMIN_EMAIL,
   stackName: process.env.CDK_PARAM_STACK_NAME,
 });
+
+NagSuppressions.addStackSuppressions(integStack, [
+  {
+    id: 'AwsSolutions-L1',
+    reason:
+      'Python 3.12 is the newest runtime in aws-cdk-lib 2.140.0, the lowest version this library supports.',
+  },
+]);
 
 // Ensure that we remove all resources (like DDB tables, s3 buckets) when deleting the stack.
 cdk.Aspects.of(integStack).add(new DestroyPolicySetter());
